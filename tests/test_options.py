@@ -1005,6 +1005,22 @@ def test_show_envvar_auto_prefix(runner):
     assert "TEST_ARG1" in result.output
 
 
+def test_show_envvar_auto_prefix_in_errors(runner):
+    @click.command()
+    @click.option("--port", type=int, required=True, show_envvar=True)
+    def cli(port):
+        pass
+
+    missing = runner.invoke(cli, [], auto_envvar_prefix="MYAPP")
+    assert "Error: Missing option '--port' (env var: 'MYAPP_PORT')." in missing.output
+
+    invalid = runner.invoke(cli, ["--port", "invalid"], auto_envvar_prefix="MYAPP")
+    assert (
+        "Invalid value for '--port' (env var: 'MYAPP_PORT'): "
+        "'invalid' is not a valid integer."
+    ) in invalid.output
+
+
 def test_show_envvar_auto_prefix_dash_in_command(runner):
     @click.group()
     def cli():
