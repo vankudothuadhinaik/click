@@ -3414,14 +3414,12 @@ class Option(Parameter):
             ):
                 envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
 
-            if not envvar:
-                return result
-
-            envvars = [envvar] if isinstance(envvar, str) else envvar
-            # An environment variable is allowed to feature a space or a comma on all
-            # platforms, hence the quotes around each.
-            var_str = ", ".join(f"'{var}'" for var in envvars)
-            result += f" (env var: {var_str})"
+            if envvar:
+                envvars = [envvar] if isinstance(envvar, str) else envvar
+                # An environment variable may contain a space or comma on any
+                # platform, so quote each name.
+                var_str = ", ".join(f"'{var}'" for var in envvars)
+                result += f" (env var: {var_str})"
         return result
 
     def _check_name_is_normalized(self, name: str, decls: cabc.Sequence[str]) -> None:

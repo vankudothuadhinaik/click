@@ -1021,6 +1021,24 @@ def test_show_envvar_auto_prefix_in_errors(runner):
     ) in invalid.output
 
 
+def test_show_envvar_auto_prefix_error_respects_option_settings(runner):
+    @click.command()
+    @click.option("--port", envvar="PORT", required=True, show_envvar=True)
+    def explicit(port):
+        pass
+
+    result = runner.invoke(explicit, [], auto_envvar_prefix="MYAPP")
+    assert "Error: Missing option '--port' (env var: 'PORT')." in result.output
+
+    @click.command()
+    @click.option("--port", allow_from_autoenv=False, required=True, show_envvar=True)
+    def disabled(port):
+        pass
+
+    result = runner.invoke(disabled, [], auto_envvar_prefix="MYAPP")
+    assert "Error: Missing option '--port'." in result.output
+
+
 def test_show_envvar_auto_prefix_dash_in_command(runner):
     @click.group()
     def cli():
